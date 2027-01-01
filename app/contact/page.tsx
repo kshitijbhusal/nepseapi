@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { EMAIL, TWITTER_HANDLE, TWITTER_URL } from '../../lib/content';
 
 export const metadata: Metadata = {
-  title: 'Contact — NEPSEAPI',
+  title: 'Contact',
+  description: 'Get an early-access NEPSEAPI key or get in touch.',
 };
 
 export default function Contact() {

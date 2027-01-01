@@ -1,33 +1,29 @@
-export const TICKERS = [
-  { sym: 'NABIL', price: '1,284.50', chg: '+1.8%', dir: 'up' },
-  { sym: 'NLIC', price: '842.10', chg: '-0.6%', dir: 'down' },
-  { sym: 'HRL', price: '512.00', chg: '+0.2%', dir: 'up' },
-  { sym: 'UPPER', price: '298.40', chg: '-1.1%', dir: 'down' },
-  { sym: 'NTC', price: '870.90', chg: '+0.4%', dir: 'up' },
-  { sym: 'ADBL', price: '344.60', chg: '+2.3%', dir: 'up' },
-  { sym: 'SCB', price: '401.20', chg: '-0.3%', dir: 'down' },
-  { sym: 'CIT', price: '2,150.00', chg: '+0.9%', dir: 'up' },
-  { sym: 'NRIC', price: '710.30', chg: '-0.8%', dir: 'down' },
-  { sym: 'GBIME', price: '198.70', chg: '+1.2%', dir: 'up' },
+export const SITE_URL = 'https://nepseapi.com';
+
+export const LIVE_FEATURES = [
+  {
+    title: 'Daily price history',
+    desc: 'Open, high, low, close, volume and turnover for every listed symbol, back to April 2010.',
+  },
+  {
+    title: 'Full market days',
+    desc: 'Every symbol\u2019s bar for any trading day in one call, ready for screeners and heatmaps.',
+  },
+  {
+    title: 'Market summary',
+    desc: 'Daily NEPSE turnover, shares traded and transactions across the whole exchange.',
+  },
+  {
+    title: 'Stock list & search',
+    desc: 'Symbols and company names, searchable, so you never hardcode a ticker list again.',
+  },
 ] as const;
 
-export const FEATURES = [
-  {
-    title: 'Live quotes',
-    desc: 'Price ticks streamed as they print on the trading floor, not five minutes later.',
-  },
-  {
-    title: 'Historical OHLC',
-    desc: 'Daily and intraday candles going back years, ready to backtest against.',
-  },
-  {
-    title: 'Floorsheet & depth',
-    desc: 'Transaction-level trades and order book snapshots, for when the summary isn\u2019t enough.',
-  },
-  {
-    title: 'Company fundamentals',
-    desc: 'Balance sheets, ratios, and disclosures pulled out of PDFs and into JSON.',
-  },
+export const COMING_FEATURES = [
+  { title: 'Daily updates', desc: 'End-of-day data landing every trading day after the close.' },
+  { title: 'Live quotes', desc: 'Price ticks during market hours.' },
+  { title: 'Floorsheet & depth', desc: 'Transaction-level trades and order book snapshots.' },
+  { title: 'Company fundamentals', desc: 'Balance sheets, ratios and disclosures as JSON.' },
 ] as const;
 
 export const AUDIENCE = [

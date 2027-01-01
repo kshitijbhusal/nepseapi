@@ -112,3 +112,28 @@ export function getSummary(
     [from, to, limit],
   );
 }
+
+/** Top symbols by turnover on the latest trading day, for the homepage ticker. */
+export async function getTicker(n = 16) {
+  const rows = await q(
+    `SELECT symbol, "closingPrice" AS close, "percentChange" AS pct, "tradeDate"::text AS date
+     FROM daily_price
+     WHERE "tradeDate" = (SELECT max("tradeDate") FROM daily_price)
+     ORDER BY amount DESC NULLS LAST
+     LIMIT $1`,
+    [n],
+  );
+  return rows as { symbol: string; close: number; pct: number; date: string }[];
+}
+
+/** Headline numbers for the homepage. */
+export async function getStats() {
+  const [r] = await q(
+    `SELECT count(DISTINCT symbol)::int AS symbols,
+            min("tradeDate")::text AS first_date,
+            max("tradeDate")::text AS last_date,
+            count(*)::int AS rows
+     FROM daily_price`,
+  );
+  return r as { symbols: number; first_date: string; last_date: string; rows: number };
+}

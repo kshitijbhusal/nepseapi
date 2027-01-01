@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import Logo from './Logo';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Home' },
@@ -18,9 +19,11 @@ export default function Nav() {
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5 sm:px-8">
         <Link
           href="/"
-          className="text-sm font-bold tracking-[0.2em] text-white"
+          className="flex items-center gap-2.5 text-sm font-bold tracking-[0.2em] text-white"
           style={{ fontFamily: 'var(--font-mono)' }}
+          aria-label="NEPSEAPI home"
         >
+          <Logo />
           NEPSEAPI
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2">
@@ -32,7 +35,7 @@ export default function Nav() {
                 key={item.href}
                 href={item.href}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-colors sm:px-4 sm:text-sm ${
-                  active ? 'bg-zinc-800 text-black' : 'text-white/60 hover:text-white'
+                  active ? 'bg-white text-black' : 'text-white/60 hover:text-white'
                 }`}
               >
                 {item.label}
