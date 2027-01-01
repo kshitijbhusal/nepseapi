@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { EMAIL } from '../../lib/content';
 
 export const metadata: Metadata = {
-  title: 'Docs — NEPSEAPI',
+  title: 'Docs',
   description: 'NEPSEAPI v1 reference: endpoints, auth, parameters and examples.',
 };
 

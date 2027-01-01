@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { AUDIENCE } from '../../lib/content';
 
 export const metadata: Metadata = {
-  title: 'About — NEPSEAPI',
+  title: 'About',
+  description: 'Why NEPSEAPI exists: Nepal Stock Exchange data as a clean developer API.',
 };
 
 export default function About() {
@@ -19,9 +20,9 @@ export default function About() {
       </h1>
       <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/60 sm:text-base">
         NEPSEAPI wraps the Nepal Stock Exchange in a clean, predictable
-        API &mdash; quotes, history, floorsheet, and company fundamentals,
-        all in one place, so you can spend your time building instead of
-        parsing HTML.
+        API &mdash; starting with daily prices back to 2010, with live
+        quotes, floorsheet and company fundamentals on the way, so you can
+        spend your time building instead of parsing HTML.
       </p>
 
       <h2 className="mt-14 text-lg font-bold tracking-tight sm:text-xl">
