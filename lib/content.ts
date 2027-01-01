@@ -14,13 +14,17 @@ export const LIVE_FEATURES = [
     desc: 'Daily NEPSE turnover, shares traded and transactions across the whole exchange.',
   },
   {
+    title: 'Daily updates',
+    desc: 'End-of-day data lands every trading day, shortly after the 3 PM close.',
+  },
+  {
     title: 'Stock list & search',
     desc: 'Symbols and company names, searchable, so you never hardcode a ticker list again.',
   },
 ] as const;
 
 export const COMING_FEATURES = [
-  { title: 'Daily updates', desc: 'End-of-day data landing every trading day after the close.' },
+  { title: 'Webhooks', desc: 'Get pinged when the day\u2019s data lands, a price crosses your level, or a company posts news.' },
   { title: 'Live quotes', desc: 'Price ticks during market hours.' },
   { title: 'Floorsheet & depth', desc: 'Transaction-level trades and order book snapshots.' },
   { title: 'Company fundamentals', desc: 'Balance sheets, ratios and disclosures as JSON.' },
