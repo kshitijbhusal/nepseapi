@@ -169,8 +169,8 @@ export default function Docs() {
       <section className="mt-12">
         <h2 className="text-lg font-bold tracking-tight sm:text-xl">Data coverage</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/60">
-          Daily end-of-day bars for every listed symbol from 2010-04-15 to 2026-08-26, plus daily
-          market totals. Daily updates are being wired up; check{' '}
+          Daily end-of-day bars for every listed symbol from 2010-04-15 to the latest
+          trading day, plus daily market totals. New data lands every trading day around 3:45 PM NPT; check{' '}
           <span style={mono} className="text-white/80">meta.data_as_of</span> for the latest date.
           The opening price is not available on recent rows and returns{' '}
           <span style={mono} className="text-white/80">null</span>.
