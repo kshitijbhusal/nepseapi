@@ -34,3 +34,18 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## API v1 (read-only)
+
+Reads the Neon `nepse-ochlv` database. Set `DATABASE_URL` and `API_KEYS` (see `.env.example`), then send the key as `x-api-key`.
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /api/v1` | Endpoint index (no key needed) |
+| `GET /api/v1/stocks?search=` | Symbols with company names |
+| `GET /api/v1/stocks/{symbol}` | Name, history range, latest daily bar |
+| `GET /api/v1/prices/{symbol}?from=&to=&limit=&order=` | Daily OHLCV (limit default 250, max 5000) |
+| `GET /api/v1/market/{YYYY-MM-DD\|latest}` | Every symbol's bar for one day |
+| `GET /api/v1/summary?from=&to=&limit=&order=` | Daily market turnover, shares, transactions |
+
+`meta.data_as_of` on price responses shows the latest trade date in the DB.
