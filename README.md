@@ -49,3 +49,13 @@ Reads the Neon `nepse-ochlv` database. Set `DATABASE_URL` and `API_KEYS` (see `.
 | `GET /api/v1/summary?from=&to=&limit=&order=` | Daily market turnover, shares, transactions |
 
 `meta.data_as_of` on price responses shows the latest trade date in the DB.
+
+## Daily data updates
+
+`GET /api/cron/ingest` pulls NEPSE daily prices from NepaliPaisa (ported from the
+`nepse-ochlv` pipeline) and upserts `daily_price` and `daily_market_summary`.
+Vercel Cron runs it every day at 10:00 UTC (3:45 PM NPT), after the 3 PM close.
+With no params it refreshes the last stored day and fills everything up to today.
+Manual backfill: `?start=YYYY-MM-DD&end=YYYY-MM-DD` with an API key; a response
+with `next` means call again from that date. Set `CRON_SECRET` in Vercel to lock
+the route to Vercel Cron plus API keys.
