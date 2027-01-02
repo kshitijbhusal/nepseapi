@@ -7,7 +7,7 @@ export const maxDuration = 60;
 
 /**
  * GET /api/cron/ingest
- * Vercel Cron calls this daily after the NEPSE close. With no params it
+ * Vercel Cron calls this daily at 09:20 UTC (3:05 PM NPT), just after the NEPSE close. With no params it
  * re-fetches the last stored trading day and fills every day after it up to
  * today (NPT), so missed runs heal themselves. Manual backfill:
  * ?start=YYYY-MM-DD&end=YYYY-MM-DD with header Authorization: Bearer $CRON_SECRET; if time runs out the
