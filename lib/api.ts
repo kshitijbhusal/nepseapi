@@ -62,7 +62,9 @@ export function parseOrder(value: string | null): 'asc' | 'desc' {
 export function ok(data: unknown, meta: Record<string, unknown> = {}) {
   return Response.json(
     { data, meta },
-    { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' } },
+    // private: responses are per API key, so shared caches (Vercel CDN) must not
+    // store them, or keyless callers get cached data without an auth check.
+    { headers: { 'Cache-Control': 'private, no-store', Vary: 'x-api-key' } },
   );
 }
 
