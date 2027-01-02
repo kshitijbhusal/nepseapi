@@ -54,12 +54,16 @@ const ENDPOINTS: Endpoint[] = [
   {
     path: '/stocks',
     title: 'List stocks',
-    desc: 'All listed symbols with company names, sorted by symbol.',
+    desc: 'Every symbol that has traded since 2010, with company name, sector, first and last trade date, and whether it traded in the last 30 days.',
     auth: true,
-    params: [{ name: 'search', desc: 'Optional. Filters by symbol or company name, e.g. bank.' }],
+    params: [
+      { name: 'search', desc: 'Optional. Filters by symbol, company name or sector, e.g. bank.' },
+      { name: 'active', desc: 'Optional. true for symbols trading now, false for delisted or merged ones.' },
+    ],
     example: `curl -H "x-api-key: $KEY" "${BASE}/stocks?search=bank"`,
     response: `{
-  "data": [{ "symbol": "NABIL", "company_name": "Nabil Bank Limited" }],
+  "data": [{ "symbol": "NABIL", "company_name": "Nabil Bank Limited", "sector": "Commercial Banks",
+    "instrument_type": "Equity", "first_date": "2010-04-15", "last_date": "2027-01-01", "active": true }],
   "meta": { "count": 1 }
 }`,
   },
@@ -172,7 +176,7 @@ export default function Docs() {
           Daily end-of-day bars for every listed symbol from 2010-04-15 to the latest
           trading day, plus daily market totals. New data lands every trading day around 3:45 PM NPT; check{' '}
           <span style={mono} className="text-white/80">meta.data_as_of</span> for the latest date.
-          The opening price is not available on recent rows and returns{' '}
+          The opening price is not published by our source and returns{' '}
           <span style={mono} className="text-white/80">null</span>.
         </p>
       </section>
