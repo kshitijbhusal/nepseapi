@@ -26,21 +26,32 @@ export async function dataAsOf(): Promise<string | null> {
   return (rows[0]?.d as string) ?? null;
 }
 
-export function listStocks(search: string | null) {
+const STOCK_COLS = `symbol, company_name, sector_name AS sector, instrument_type,
+  first_date::text AS first_date, last_date::text AS last_date, active`;
+
+/** All symbols that have ever traded, from the symbol_directory materialized view. */
+export function listStocks(search: string | null, active: boolean | null) {
+  const where: string[] = [];
+  const params: unknown[] = [];
   if (search) {
-    return q(
-      `SELECT symbol, "companyName" AS company_name FROM "Stock"
-       WHERE symbol ILIKE $1 OR "companyName" ILIKE $1
-       ORDER BY symbol`,
-      [`%${search}%`],
-    );
+    params.push(`%${search}%`);
+    where.push(`(symbol ILIKE $${params.length} OR company_name ILIKE $${params.length} OR sector_name ILIKE $${params.length})`);
   }
-  return q(`SELECT symbol, "companyName" AS company_name FROM "Stock" ORDER BY symbol`);
+  if (active !== null) {
+    params.push(active);
+    where.push(`active = $${params.length}`);
+  }
+  return q(
+    `SELECT ${STOCK_COLS} FROM symbol_directory
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+     ORDER BY symbol`,
+    params,
+  );
 }
 
 export async function getStock(symbol: string) {
   const [stock] = await q(
-    `SELECT symbol, "companyName" AS company_name FROM "Stock" WHERE symbol = $1`,
+    `SELECT ${STOCK_COLS} FROM symbol_directory WHERE symbol = $1`,
     [symbol],
   );
   const [latest] = await q(
@@ -58,6 +69,9 @@ export async function getStock(symbol: string) {
   return {
     symbol,
     company_name: (stock?.company_name as string) ?? null,
+    sector: (stock?.sector as string) ?? null,
+    instrument_type: (stock?.instrument_type as string) ?? null,
+    active: (stock?.active as boolean) ?? null,
     history: range,
     latest: latest ?? null,
   };

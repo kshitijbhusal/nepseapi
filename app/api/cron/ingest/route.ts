@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { ApiError, parseDate, requireKey } from '@/lib/api';
-import { addDays, ingestRange, lastTradeDate, todayNpt } from '@/lib/ingest';
+import { addDays, afterIngest, ingestRange, lastTradeDate, todayNpt } from '@/lib/ingest';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -13,17 +13,18 @@ export const maxDuration = 60;
  * ?start=YYYY-MM-DD&end=YYYY-MM-DD with an API key; if time runs out the
  * response gives `next` to continue from.
  */
-function authorize(req: NextRequest) {
+function authorize(req: NextRequest): string {
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.get('authorization');
-  if (secret && auth === `Bearer ${secret}`) return;
-  if (!secret && (req.headers.get('user-agent') ?? '').startsWith('vercel-cron')) return;
+  if (secret && auth === `Bearer ${secret}`) return 'cron';
+  if (!secret && (req.headers.get('user-agent') ?? '').startsWith('vercel-cron')) return 'cron';
   requireKey(req);
+  return 'manual';
 }
 
 export async function GET(req: NextRequest) {
   try {
-    authorize(req);
+    const trigger = authorize(req);
     const p = req.nextUrl.searchParams;
     const today = todayNpt();
     let start = parseDate(p.get('start'), 'start');
@@ -33,7 +34,8 @@ export async function GET(req: NextRequest) {
       start = last ?? addDays(today, -7);
     }
     if (end < start) throw new ApiError(400, 'end must be on or after start');
-    const { results, next } = await ingestRange(start, end > today ? today : end, 45_000);
+    const { results, next } = await ingestRange(start, end > today ? today : end, 40_000);
+    await afterIngest(trigger, start, end, results);
     const summary = {
       ok: results.filter((r) => r.status === 'ok').length,
       skipped: results.filter((r) => r.status === 'skipped').length,

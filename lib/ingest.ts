@@ -174,3 +174,37 @@ export async function lastTradeDate(): Promise<string | null> {
   const rows = (await sql()`SELECT max("tradeDate")::text AS d FROM daily_price`) as { d: string | null }[];
   return rows[0]?.d ?? null;
 }
+
+/** Record closed/open days, refresh the symbol list and log the run. Never throws. */
+export async function afterIngest(trigger: string, start: string, end: string, results: DayResult[]) {
+  const db = sql();
+  const summary = {
+    ok: results.filter((r) => r.status === 'ok').length,
+    skipped: results.filter((r) => r.status === 'skipped').length,
+    errors: results.filter((r) => r.status === 'error').length,
+  };
+  try {
+    const cal = results.filter((r) => r.status === 'ok' || r.status === 'skipped');
+    if (cal.length) {
+      const params: unknown[] = [];
+      const tuples = cal.map((r) => {
+        params.push(r.date, r.status === 'ok');
+        return `($${params.length - 1}::date, $${params.length}, now())`;
+      });
+      await db.query(
+        `INSERT INTO trading_calendar (date, is_open, updated_at) VALUES ${tuples.join(', ')}
+         ON CONFLICT (date) DO UPDATE SET is_open = EXCLUDED.is_open, updated_at = now()`,
+        params,
+      );
+    }
+    if (summary.ok > 0) await db.query('REFRESH MATERIALIZED VIEW CONCURRENTLY symbol_directory');
+    await db.query(
+      `INSERT INTO ingest_runs (trigger, start_date, end_date, ok, skipped, errors, detail)
+       VALUES ($1, $2::date, $3::date, $4, $5, $6, $7::jsonb)`,
+      [trigger, start, end, summary.ok, summary.skipped, summary.errors,
+       JSON.stringify(results.filter((r) => r.status !== 'skipped'))],
+    );
+  } catch (e) {
+    console.error('afterIngest failed', e);
+  }
+}
