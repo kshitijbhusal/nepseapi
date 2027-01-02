@@ -10,14 +10,19 @@ export const maxDuration = 60;
  * Vercel Cron calls this daily after the NEPSE close. With no params it
  * re-fetches the last stored trading day and fills every day after it up to
  * today (NPT), so missed runs heal themselves. Manual backfill:
- * ?start=YYYY-MM-DD&end=YYYY-MM-DD with an API key; if time runs out the
+ * ?start=YYYY-MM-DD&end=YYYY-MM-DD with header Authorization: Bearer $CRON_SECRET; if time runs out the
  * response gives `next` to continue from.
  */
 function authorize(req: NextRequest): string {
   const secret = process.env.CRON_SECRET;
-  const auth = req.headers.get('authorization');
-  if (secret && auth === `Bearer ${secret}`) return 'cron';
-  if (!secret && (req.headers.get('user-agent') ?? '').startsWith('vercel-cron')) return 'cron';
+  const isCron = (req.headers.get('user-agent') ?? '').startsWith('vercel-cron');
+  if (secret) {
+    // Locked: only holders of CRON_SECRET (Vercel Cron sends it automatically)
+    // can run ingest. Early-access API keys are read-only and no longer work here.
+    if (req.headers.get('authorization') === `Bearer ${secret}`) return isCron ? 'cron' : 'manual';
+    throw new ApiError(401, 'Unauthorized');
+  }
+  if (isCron) return 'cron';
   requireKey(req);
   return 'manual';
 }
