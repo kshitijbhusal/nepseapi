@@ -14,7 +14,15 @@ const PRICE_COLS = `
   amount              AS turnover,
   "noOfTransactions"  AS transactions,
   "differenceRs"      AS change,
-  "percentChange"     AS percent_change`;
+  "percentChange"     AS percent_change,
+  -- Data-quality flags, computed on read. Empty array = row looks clean.
+  array_remove(ARRAY[
+    CASE WHEN "closingPrice" IS NULL OR "closingPrice" = 0 THEN 'zero_close' END,
+    CASE WHEN "maxPrice" < "minPrice" THEN 'high_below_low' END,
+    CASE WHEN "closingPrice" > 0 AND ("closingPrice" > "maxPrice" OR "closingPrice" < "minPrice")
+         THEN 'close_outside_range' END,
+    CASE WHEN volume IS NULL OR volume = 0 THEN 'zero_volume' END
+  ], NULL)             AS flags`;
 
 async function q(text: string, params: unknown[] = []): Promise<Row[]> {
   return (await sql().query(text, params)) as Row[];

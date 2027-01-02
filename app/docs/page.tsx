@@ -39,7 +39,8 @@ const BAR = `{
   "turnover": 22894494.4,
   "transactions": 476,
   "change": -3.8,
-  "percent_change": -0.7
+  "percent_change": -0.7,
+  "flags": []
 }`;
 
 const ENDPOINTS: Endpoint[] = [
@@ -174,10 +175,15 @@ export default function Docs() {
         <h2 className="text-lg font-bold tracking-tight sm:text-xl">Data coverage</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/60">
           Daily end-of-day bars for every listed symbol from 2010-04-15 to the latest
-          trading day, plus daily market totals. New data lands every trading day around 3:45 PM NPT; check{' '}
+          trading day, plus daily market totals. New data lands every trading day around 3:05 PM NPT; check{' '}
           <span style={mono} className="text-white/80">meta.data_as_of</span> for the latest date.
           The opening price is not published by our source and returns{' '}
-          <span style={mono} className="text-white/80">null</span>.
+          <span style={mono} className="text-white/80">null</span>. Each price row carries{' '}
+          <span style={mono} className="text-white/80">flags</span>, empty when the row looks clean, otherwise any of{' '}
+          <span style={mono} className="text-white/80">zero_close</span>,{' '}
+          <span style={mono} className="text-white/80">close_outside_range</span>,{' '}
+          <span style={mono} className="text-white/80">high_below_low</span>,{' '}
+          <span style={mono} className="text-white/80">zero_volume</span>.
         </p>
       </section>
 
